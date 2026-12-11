@@ -22,17 +22,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Generate activity charts
-        uses: dturovskiy/deus-commit-chart@v1
-        with:
-          username: ${{ github.repository_owner }}
-          # Mesmo motivo do snake.yml: o token padrão do Actions usa UTC.
-          # Com um PAT da conta, o calendário respeita o fuso local (UTC-3).
-          token: ${{ secrets.PROFILE_TOKEN || github.token }}
-          default-days: "30"
-          ranges: "30,90,365"
-          layout: spacious
-          output-dir: activity-dist
+      - name: Generate activity chart
+        env:
+          GITHUB_LOGIN: ${{ github.repository_owner }}
+          # A API agrupa os dias no fuso do dono do token; o PAT garante UTC-3.
+          GITHUB_TOKEN: ${{ secrets.PROFILE_TOKEN || github.token }}
+        run: node .github/scripts/activity-chart.mjs
 
       - name: Publish charts
         env:
