@@ -25,9 +25,11 @@ const shift = (iso, days) => {
   return d.toISOString().slice(0, 10);
 };
 
-// Últimos 365 dias completos: o dia corrente fica de fora para não puxar a média para baixo.
-const from = shift(currentDay, -365);
-const to = shift(currentDay, -1);
+// O calendário vai até o dia corrente, como no perfil do GitHub. O dia atual entra
+// como está (pode estar incompleto); o run agendado do Actions costuma atrasar horas,
+// então encerrar em "ontem" deixaria o gráfico com dois dias de atraso.
+const from = shift(currentDay, -364);
+const queryTo = currentDay;
 
 const query = `query($login: String!, $from: DateTime!, $to: DateTime!) {
   user(login: $login) {
@@ -48,7 +50,7 @@ const response = await fetch("https://api.github.com/graphql", {
   },
   body: JSON.stringify({
     query,
-    variables: { login: LOGIN, from: `${from}T00:00:00-03:00`, to: `${to}T23:59:59-03:00` },
+    variables: { login: LOGIN, from: `${from}T00:00:00-03:00`, to: `${queryTo}T23:59:59-03:00` },
   }),
 });
 
@@ -66,7 +68,7 @@ if (!weeks) {
 
 const days = weeks
   .flatMap((week) => week.contributionDays)
-  .filter((day) => day.date >= from && day.date <= to)
+  .filter((day) => day.date >= from && day.date <= queryTo)
   .sort((a, b) => a.date.localeCompare(b.date));
 
 if (days.length < 360) {
@@ -154,7 +156,7 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" 
   <rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="18" fill="url(#bg)"/>
   <g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">
     <text x="70" y="34" fill="${TEXT}" font-size="20" font-weight="700" letter-spacing="-0.25">GitHub contribution activity</text>
-    <text x="70" y="58" fill="${MUTED}" font-size="12">@${esc(LOGIN)} · ${label(from, true)} → ${label(to, true)}</text>
+    <text x="70" y="58" fill="${MUTED}" font-size="12">@${esc(LOGIN)} · ${label(days[0].date, true)} → ${label(days.at(-1).date, true)}</text>
     <text x="70" y="78" fill="${MUTED}" font-size="12" opacity="0.94">${n} days · 7-day moving average · ${total} contributions · ${activeDays} active days · recent ${recent.toFixed(1)}/day</text>
     <g transform="translate(896,30)" font-size="12" fill="${MUTED}">
       <line x1="0" y1="0" x2="25" y2="0" stroke="${BLUE}" stroke-width="2.6" stroke-linecap="round"/>
