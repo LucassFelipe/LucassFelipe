@@ -9,7 +9,7 @@
         aria-labelledby="descId"
       >
         <title id="titleId">Lucas Felipe&#39;s GitHub Stats, Rank: C+</title>
-        <desc id="descId">Total Stars Earned: 7, Total Commits  : 3462, Total PRs: 0, Total Issues: 0, Contributed to (last year): 12</desc>
+        <desc id="descId">Total Stars Earned: 7, Total Commits  : 3537, Total PRs: 0, Total Issues: 0, Contributed to (last year): 12</desc>
         <style>
           .header {
             font: 600 18px 'Segoe UI', Ubuntu, Sans-Serif;
@@ -73,7 +73,7 @@
         stroke-dashoffset: 251.32741228718345;
       }
       to {
-        stroke-dashoffset: 191.52849819809094;
+        stroke-dashoffset: 191.3359365620856;
       }
     }
   
